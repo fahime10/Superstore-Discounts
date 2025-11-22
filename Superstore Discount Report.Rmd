@@ -1,0 +1,196 @@
+---
+title: "Superstore Discount Report"
+author: "Fahim"
+date: "2025-11-22"
+output: html_document
+---
+
+# Key Questions:
+
+* Are the current discounts affecting profit negatively?
+
+* Can there be a better strategy for discounts?
+
+# Business Task:
+Analyse whether discounts are ruining profits and determine a strategy to break-even as much as possible
+
+# Data preparation
+Install packages and the dataset. 
+The dataset being used is from Kaggle, https://www.kaggle.com/datasets/vivek468/superstore-dataset-final.
+
+``` {r Data preparation, eval = FALSE}
+install.packages("tidyverse")
+install.packages(c("psych", "GGally", "car", "reshape2", "rstatix"))
+
+library(tidyverse)
+library(psych)
+library(GGally)
+library(car)
+library(reshape2)
+library(rstatix)
+
+superstore_df <- read_csv("./data/superstore.csv")
+```
+
+* The dataset is fictional, so the names of the customers are not real. 
+* The data is made of 9,994 records with 21 columns. 
+* One of the issues is that the Country column may be redundant because all records are from the US. 
+
+Using the ROCCC framework, we can deduce that the data is reliable and comprehensive because it fits with the purpose of practicing statistics and has the necessary variables to make multiple types of projects. Whether the data is original, current, or cited is not relevant in this scenario because we have established that the dataset is fictional, but it is possible to simulate how an actual store performs.
+
+The tools used include R and its packages. This is because the dataset is large enough to produce meaningful plots and apply statistical metrics. 
+
+# Data pre-processing
+The dataset contains no duplicates, so it may have undergone through some data pre-processing before being published.
+
+![Initial Plot](plots/initial_plot.png)
+
+There are some visible outliers, however, they will be necessary for the overall
+analysis.
+
+# Analysis
+![Box plot Profit distribution by Category](plots/boxplot_profit_category.png)
+
+The box plot shows the spread of data points by category. There is less 
+difference in the Furniture category than in the Technology category. The 
+technology category is more volatile perhaps because the store has bought too 
+much of a product that now they are having to sell those at a lower price.
+
+![Discount vs Profit plot](plots/discount_profit.png)
+
+This plot shows a general view of the different discounts and how much profits
+are affected by each type of discount. The 0.0 discount makes sense as no 
+discount is applied and therefore the profit is as high as possible for those
+products.
+On the other hand, when the discount was at 80%, the profits dropped 
+dramatically, again, suggesting that the store put items on clearance.
+
+![Average Profit vs Average Discount by Category](plots/average_profit_discount_by_category.png)
+
+Although the technology category is not driving profits up, when the mean 
+discounts are less than 15%, the mean profit is higher. This concludes that
+the technology department is both causing a loss in profits, but it has the 
+potential to produce better profits with better stock management and reasonable
+discounts to a point where at least you can break-even.
+
+![High Risk items sample](plots/high_risk.png)
+
+It may be better to figure out which items should be classed as high risk
+because of how much they are affecting profits. The criteria to identify this is
+to first determine what a high discount means. For this case, a high discount 
+is any item that is more than 25%.
+
+
+![Average Mean Profit vs Mean Discount by Region](plots/average_profit_discount_by_region.png)
+
+There is a common trend where despite having stores in different regions, higher
+discounts do not mean more profits.
+
+![](plots/profit_discount_band.png)
+
+It may also be worth checking whether higher discounts have increased sales, 
+which is what would increase profits overall. 
+![](plots/sales_discount_plot.png)
+
+The conclusion is that higher discounts do not increase sales, however, there
+seems to be an optimal discount, which is between 0.1 and 0.2. The general idea 
+of a discount is to either get rid of items that don't sell while also not 
+losing too much, or offer better bargains to stay ahead of the competition and
+increase customer base.
+
+![Correlation graph](plots/corr_plot.png)
+
+In fact, we can see that there is an inverse relationship between profit and
+discount. Because the correlation is neither -0.5 or 0.5, that means there is a
+lot of scatter between the data points, likely because during pre-processing,
+no outlier has been removed because the business task requires as many records 
+as possible to make an honest conclusion.
+
+# Statistical analysis
+After plotting these graphs, we should see how much of an impact do discounts 
+make on profits on a statistical level.
+
+The null (H0) hypothesis is that discounts have no effect on profits across the 
+same categories of discount bands.
+The alternate (H1) hypothesis is that discounts do have an effect.
+
+The parametric test used is the ANOVA.
+
+![ANOVA results](plots/anova.png)
+
+From these results, we can accept the alternate hypothesis, in that different
+discount bands do make a significant difference in profits, as the p-value is
+very close to 0. The F value, being 189.7, indicates a big difference in mean
+profit between discount bands.
+
+By doing a Tukey test, we can see by how much the discount bands differ from 
+each other.
+![](plots/tukey_test.png)
+
+From these results, we can see that the band between None and Low are not 
+statistically different. This entails that if discounts were placed at a 
+low band for items, profits will not be affected as much and that will help
+attract customers.
+Any other band has shown statistical difference, which means they affect profit 
+a lot. In our case, this is relevant information because we understand that 
+using higher discount cause a lot of variation in profit, but also cause the 
+most losses. In terms of maths, if a product should be at 80% discount, then to
+at least break-even, the product needs to have an initial price tag of 5x more 
+than it was originally bought.
+
+![Linear model results](plots/lm_model.png)
+
+Here, a linear model was run to see how much of an effect the variables, 
+namely Sales, Quantity, Discount, Margin, have on profit.
+After running a linear model against profit for different variables, we can see
+the negative effects of discount.
+For every 1 unit of discount (meaning for every 100%), $-233.60 of profit is 
+lost. That means at 10%, the store $23 on average. The suggestion here is that
+the store should change the discount tags.
+Sales seems to be on a positive trend, but it can't benefit as much because of 
+the discounts.
+The Quantity variable is also on a negative trend. The explanation of that could be that items in bulk are being sold with a discount, and that affects profit.
+
+We can run a VIF function to check whether the predictors are highly correlated,
+and therefore providing incorrect results. However, the result was less than 5
+on all predictors, indicating that the regression model is stable.
+
+![VIF test results](plots/vif.png)
+
+# Suggestions
+![High risk categories](plots/high_risk_plot.png)
+
+It is established that some items in the Technology category cause heavy 
+losses.
+It is suggested that items that are in the high discount band should have their
+discounts changed at least to a point where the store is breaking-even.
+
+The recommended band is to apply a discount that is 10-25%. For some high risk
+items, the adjustment is irrelevant because the store is only saving a few 
+pennies for those items. For the items that are relevant, that discount tag 
+should be applied.
+
+![Sample results for suggested discount band](plots/high_risk_adjustment.png)
+
+# Conclusion
+Overall, the analysis shows that discounts have a strong and negative impact on
+profit. While small discounts (0–25%) reduce profit moderately, very large
+discounts—especially around 80%—almost always lead to substantial losses. These
+extreme discounts are likely used for inventory clearance, meaning the business 
+is choosing to recover some revenue rather than keep unsold stock.
+
+Based on the statistical models and visual analysis, a discount range of 10–25%
+appears to be the most sustainable: large enough to encourage sales, but not so
+large that it destroys margins. Discounts above 25% were consistently associated
+with sharply lower profits.
+
+The Technology category stands out as the biggest source of losses at high
+discount levels. However, when looking at average profit versus average 
+discount, Technology appears profitable overall. This is a case where 
+aggregation masks important internal variation: Technology includes both
+high-margin items and heavily discounted items, so the category-level average
+hides the loss-making sub-components.
+
+In summary, the business should avoid steep discounts, especially in Technology,
+and prioritize maintaining discounts within the 10–25% range unless the goal is
+to remove as many items as possible.
